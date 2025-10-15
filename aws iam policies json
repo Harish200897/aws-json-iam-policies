@@ -1,0 +1,72 @@
+IAM Policy Document (JSON Format)
+
+The following IAM policy grants least privilege access for an EC2 instance role to interact only with a specific Amazon S3 bucket.
+This allows the instance to upload and retrieve objects (such as logs or backups) but restricts all other permissions.
+
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::my-app-static-content-bucket/*"
+    }
+  ]
+}
+
+
+Explanation:
+
+The "Effect": "Allow" statement grants permission to only two specific S3 actions — getting and putting objects.
+
+The "Resource" line limits access strictly to one S3 bucket (replace my-app-static-content-bucket with your actual bucket name).
+
+No permissions are granted for listing or deleting objects, ensuring that the EC2 instance follows the principle of least privilege.
+This policy was then attached to an EC2 instance role, which allows the application server to securely read and write to S3 without exposing AWS access keys.
+
+Monthly Cost Estimation Summary
+
+I prepared a rough monthly cost estimate based on AWS pricing for a small-scale deployment running in the Asia Pacific (Mumbai) region.
+The goal was to understand the cost structure while keeping the design within a realistic student or entry-level project budget.
+
+1. Amazon EC2 (Web & Application Tiers)
+
+Service: 2 × t3.micro instances (24×7 runtime)
+
+Estimated Cost: Around $18–$20/month (including EBS volumes)
+
+These instances handle web and application logic and are configured under Auto Scaling to maintain performance during variable loads.
+
+2. Amazon RDS (Database Tier)
+
+Service: MySQL RDS (db.t3.micro) Multi-AZ deployment
+
+Estimated Cost: Around $35–$40/month
+
+The Multi-AZ configuration provides automatic failover for high availability.
+
+3. Amazon S3 (Static Files & Backups)
+
+Service: 10 GB of storage for static files and backups
+
+Estimated Cost: Around $1–$2/month
+
+Additional small cost for PUT/GET requests and Glacier archival.
+
+4. Elastic Load Balancer (ELB)
+
+Service: Application Load Balancer distributing traffic across EC2 instances
+
+Estimated Cost: Around $15/month
+
+The cost includes load balancer hours and data processed per GB.
+
+5. Total Estimated Monthly Cost:
+✅ $70–$80 per month (approx.)
+
+Summary of Cost Analysis:
+The main cost contributors are the RDS instance and Elastic Load Balancer, both of which are essential for ensuring reliability and uptime. EC2 instances form the compute base, while S3 adds minimal cost but offers great durability for static and backup data.
+If this system were deployed in a production environment, costs could be optimized by using spot instances, reserved instances, or auto-scaling schedules to reduce EC2 runtime hours.
